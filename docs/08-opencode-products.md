@@ -14,7 +14,7 @@ See [AI Models](11-ai-models.md).
 
 ## OpenCode Console
 
-The Console (previously called Zen in this guide) offers models tested by the OpenCode team. You add
+The Console offers models tested by the OpenCode team. You add
 credits and are charged per request. Each credit purchase carries a processing fee of 4.6% + $0.31.
 
 1.  Sign in to the [Console](https://opencode.ai/console) and add credits.
