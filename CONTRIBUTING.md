@@ -11,7 +11,7 @@ Click the "Fork" button on GitHub to create your own copy.
 ### 2. Clone Your Fork
 
 ```bash
-git clone https://github.com/HafsaHameed457/free-alternative-for-claude-code-users
+git clone https://github.com/YOUR-USERNAME/free-alternative-for-claude-code-users
 cd free-alternative-for-claude-code-users
 ```
 
