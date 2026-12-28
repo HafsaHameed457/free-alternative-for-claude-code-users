@@ -2,84 +2,82 @@
 
 ## Prerequisites
 
-Before you begin your journey with OpenCode, ensure you have the following installed on your system:
+*   **Node.js and npm**, to install with npm. Other install methods are listed in the
+    [official docs](https://opencode.ai/docs/).
+*   **A supported CPU.** On x64 it needs SSE4.2 and POPCNT.
+*   **Access to a model**: a provider account or API key, or a local model.
 
-*   **Node.js:** OpenCode is built with Node.js. It is recommended to have a recent LTS (Long Term Support) version installed. You can download it from [nodejs.org](https://nodejs.org/en/download/).
-*   **npm (Node Package Manager):** npm is typically installed alongside Node.js. It's used to install OpenCode.
-*   **Git:** Essential for version control and cloning repositories. Download it from [git-scm.com](https://git-scm.com/downloads).
-*   **A Terminal/Command Prompt:** You'll be interacting with OpenCode directly through your system's terminal (e.g., Terminal on macOS, Git Bash or WSL on Windows, any terminal emulator on Linux).
+## Installation
 
-## Installation Steps
+If you have OpenCode 1 (`opencode-ai`) installed, remove it first:
 
-Follow these steps to install OpenCode globally on your system:
+```bash
+npm uninstall -g opencode-ai
+```
 
-1.  **Open your terminal.**
+Install OpenCode 2:
 
-2.  **Install OpenCode using npm:**
+```bash
+npm install -g @opencode/cli
+```
 
-    ```bash
-    npm install -g opencode-cli
-    ```
+The package runs a post-install script that fetches the binary for your platform. It can take a few
+minutes.
 
-    *Note: The actual installation command might vary slightly based on the official OpenCode documentation. Always refer to the [official OpenCode documentation](https://www.opencode.com/docs) for the most up-to-date installation instructions.*
+Check the installation:
 
-3.  **Verify Installation:**
+```bash
+opencode --version
+```
 
-    After the installation is complete, you can verify that OpenCode is correctly installed and accessible by running:
+If the command is not found, make sure your npm global bin directory is on your `PATH`.
 
-    ```bash
-    opencode --version
-    ```
+## Your First Session
 
-    This command should display the installed version of OpenCode. If it shows an error, ensure your npm global bin directory is in your system's PATH.
-
-## Your First Interaction
-
-Let's try a very basic command to get a feel for how OpenCode works.
-
-1.  **Ask for Help:**
-
-    The most fundamental command to understand any CLI tool is to ask for help. This will list all available commands and general usage information.
+1.  Go to a project and start OpenCode:
 
     ```bash
-    opencode --help
+    cd path/to/your/project
+    opencode
     ```
 
-    **Expected Output (Example):**
+2.  Connect a provider:
 
-    ```
-    Usage: opencode [command] [options]
-
-    Commands:
-      read <filePath>        Read a file or directory from the local filesystem
-      write <filePath>       Write a file to the local filesystem
-      edit <filePath>        Performs exact string replacements in files
-      bash <command>         Executes a given bash command
-      ...
-
-    Options:
-      --version  Show version number
-      --help     Show help
+    ```text
+    /connect
     ```
 
-2.  **Explore the Current Directory:**
+3.  Choose a model:
 
-    OpenCode has a `bash` tool that allows it to execute arbitrary shell commands. Let's use it to list the contents of your current directory.
-
-    ```bash
-    opencode bash --command "ls -F"
+    ```text
+    /models
     ```
 
-    *Note: OpenCode often provides a description for its `bash` commands. If you were to type this directly into OpenCode, it might generate a description for you.*
+4.  Ask a question:
 
-    **Expected Output (Example, will vary based on your directory):**
-
-    ```
-    .github/
-    README.md
-    docs/
-    examples/
-    ... (other files/directories)
+    ```text
+    What does this project do, and how do I run its tests?
     ```
 
-This brief interaction demonstrates OpenCode's ability to understand commands and execute them within your environment. In the next section, we'll dive deeper into the core concepts and tools that power OpenCode.
+5.  Create project instructions. Add an `AGENTS.md` file at the project root with your build
+    commands and conventions. OpenCode reads it in every session.
+
+## Useful keys
+
+| Action | Key or command |
+| :--- | :--- |
+| New line in the prompt | `Shift+Enter` or `Ctrl+J` |
+| Attach a file | type `@` and pick it |
+| Run a shell command yourself | type `!` at the start of an empty prompt |
+| List slash commands | type `/` |
+| Command palette | `Ctrl+P` |
+
+## One-off prompts
+
+```bash
+opencode run "List the npm scripts in this project and explain each one"
+```
+
+Next: [Core Concepts](03-core-concepts.md).
+
+Sources: [Intro](https://opencode.ai/docs/), [Instructions](https://opencode.ai/docs/instructions/).
