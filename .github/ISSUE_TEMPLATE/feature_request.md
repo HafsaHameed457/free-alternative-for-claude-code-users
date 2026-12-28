@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest a new idea or enhancement for the guide or examples.
+about: Suggest a new idea or enhancement for the guide.
 title: "[FEATURE] <Short description of the feature>"
 labels: [enhancement, triage]
 assignees: []
