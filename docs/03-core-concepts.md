@@ -1,4 +1,4 @@
-# 03-core-concepts.md
+# Core Concepts
 
 ## Agents and tools
 

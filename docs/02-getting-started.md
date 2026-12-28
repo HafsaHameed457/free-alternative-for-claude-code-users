@@ -1,4 +1,4 @@
-# 02-getting-started.md
+# Getting Started
 
 ## Prerequisites
 

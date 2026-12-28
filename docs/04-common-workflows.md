@@ -1,4 +1,4 @@
-# 04-common-workflows.md
+# Common Workflows
 
 Start OpenCode in your project with `opencode`, then type requests like the ones below. Replace the
 file names with your own.

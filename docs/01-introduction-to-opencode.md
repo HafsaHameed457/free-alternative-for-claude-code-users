@@ -1,4 +1,4 @@
-# 01-introduction-to-opencode.md
+# Introduction to OpenCode
 
 ## What is OpenCode?
 

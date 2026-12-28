@@ -1,4 +1,4 @@
-# 05-claude-to-opencode-migration.md
+# Claude Code to OpenCode Migration
 
 A practical guide to moving a Claude Code setup to OpenCode 2.
 
