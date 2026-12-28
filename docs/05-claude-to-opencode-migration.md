@@ -1,16 +1,259 @@
-# 05-claude-to-opencode-migration.md\n\nFor developers transitioning from Claude Code to OpenCode, this section provides a bridge, highlighting key differences, mapping common actions, and offering tips for a smooth migration.\n\n## Key Differences between Claude Code and OpenCode\n\nWhile both Claude Code and OpenCode are AI-powered coding assistants, their interaction models and underlying mechanisms differ significantly:\n\n| Feature              | Claude Code (Typical Interaction)           | OpenCode (Typical Interaction)                                                              |\n| :------------------- | :------------------------------------------ | :------------------------------------------------------------------------------------------ |\n| **Interaction Model**  | Conversational, natural language directives | Tool-based, explicit calls to specialized tools                                           |\n| **Environment Access** | Simulated/abstracted code editing           | Direct CLI interaction, real file system access, live command execution                     |\
-| **Determinism**        | More interpretive, can be less predictable  | More deterministic due to explicit tool calls, actions are verifiable                       |\
-| **Transparency**       | Less insight into internal reasoning        | Clear output of tool calls (e.g., `read`, `bash`), showing exactly what\'s being done        |\
-| **Error Handling**     | Often high-level explanations             | Detailed error messages from underlying tools (e.g., `bash` command failures, `edit` errors) |\
-| **Pathing**            | Often implicit or relative                  | Requires explicit absolute paths for file system operations                                |\
-\n\n## Direct Equivalents and Mapping\n\nHere\'s how common actions you might perform with Claude Code translate to OpenCode\'s tool-based approach:\n\n| Claude Code Action/Prompt                                | OpenCode Equivalent Tools/Workflow                                                                                                      |\
-| :------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |\
-| \"Show me the contents of `src/App.js`\"                   | `opencode read --filePath /path/to/your/project/src/App.js`                                                                               |\
-| \"Find all `.css` files in the project\"                   | `opencode glob --pattern \"**/*.css\"`                                                                                                      |\
-| \"Change `oldVar` to `newVar` in `util.js`\"             | `opencode edit --filePath /path/to/your/project/src/util.js --oldString \"oldVar\" --newString \"newVar\" --replaceAll true`                  |\
-| \"Run `npm install`\"                                      | `opencode bash --command \"npm install\" --description \"Install project dependencies\"`                                                  |\
-| \"Create a new file `components/Button.js` with ...\"     | `opencode write --filePath /path/to/your/project/src/components/Button.js --content \"// Button component code\"`                         |\
-| \"What are the API endpoints in `server.py`?\"             | `opencode read --filePath /path/to/your/project/server.py` followed by `opencode grep --pattern \"@app.route\" --include \"server.py\"` |\
-| \"Fix this bug in `index.js`\" (complex, multi-step)       | `opencode task --subagent_type \"general\" --prompt \"Fix bug in index.js. First, identify the root cause, then implement a fix and verify with tests.\"` |\
-| \"Should I use React or Vue for the frontend?\"            | `opencode question --questions \"Which frontend framework do you prefer?\" --options \"React (Recommended)\", \"Vue\"`                          |\
-\n\n## Workflow Adjustments for a Smooth Transition\n\nTo effectively switch from Claude Code to OpenCode, consider these adjustments to your workflow:\n\n1.  **Think in Terms of Tools:** Instead of high-level directives, start thinking about which specific OpenCode tool is needed for each part of your task. If you want to read, use `read`. If you want to run a command, use `bash`.\n\n2.  **Be Explicit with Paths:** Always provide absolute paths for file operations. If you\'re unsure of a path, use `glob` to find it first.\n\n3.  **Leverage `grep` and `glob` for Discovery:** Before asking OpenCode to make changes, use `grep` and `glob` to help it (and yourself) understand the scope and context of the modifications.\n\n4.  **Embrace `bash` for Control:** The `bash` tool is your direct link to the underlying operating system. Use it for anything that involves running external programs, Git commands, build tools, or tests.\n\n5.  **Utilize `question` for Decision-Making:** If a task has multiple valid approaches or requires a preference, use `opencode question` to allow OpenCode to ask for your input. This maintains your control over the development process.\n\n6.  **Delegate with `task` for Complexity:** For broad, multi-step tasks (like \"Implement a new feature\"), don\'t try to break down every single step yourself. Use the `opencode task` tool to launch a sub-agent that can handle the complexity autonomously, but remember to specify exactly what information the agent should return back to you.\n\n7.  **Review Tool Outputs:** Always pay attention to the output of OpenCode\'s tool calls. This is your primary way to understand what it\'s doing, verify its actions, and debug any issues.\n\nBy adopting these habits, you\'ll find OpenCode to be a powerful, transparent, and precise partner in your software development journey.\n
+# 05-claude-to-opencode-migration.md
+
+A practical guide to moving a Claude Code setup to OpenCode 2.
+
+Both are agents that work on your real files and run real commands, and you talk to both in plain
+language. The difference you will notice most is in the files that configure them.
+
+## Where everything goes
+
+| Claude Code | OpenCode | Moves automatically? |
+| :--- | :--- | :--- |
+| `CLAUDE.md` | `AGENTS.md` | Read as a fallback |
+| `~/.claude/CLAUDE.md` | `~/.config/opencode/AGENTS.md` | Read as a fallback |
+| `.claude/skills/` | `.opencode/skills/` | Read where it is |
+| `.claude/agents/` | `.opencode/agents/` | No |
+| `~/.claude/agents/` | `~/.config/opencode/agents/` | No |
+| `.claude/commands/` | `.opencode/commands/` | No |
+| `~/.claude/commands/` | `~/.config/opencode/commands/` | No |
+| `.claude/settings.json` | `opencode.json` | No |
+| `~/.claude/settings.json` | `~/.config/opencode/opencode.json` | No |
+| `.mcp.json` | `mcp.servers` in `opencode.json` | No |
+
+## Instructions: CLAUDE.md
+
+In any directory without an `AGENTS.md`, OpenCode reads `CLAUDE.md`. You can start without changing
+anything. When a directory has both, `AGENTS.md` wins.
+
+The OpenCode docs don't say that it expands Claude Code's `@path/to/file` imports. If your
+`CLAUDE.md` uses them, list those files in `instructions`:
+
+**Before** (`CLAUDE.md`):
+
+```markdown
+Follow @docs/style-guide.md.
+
+- Run `npm test` before committing.
+```
+
+**After** (`AGENTS.md`):
+
+```markdown
+- Run `npm test` before committing.
+```
+
+**After** (`opencode.json`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["docs/style-guide.md"]
+}
+```
+
+## Skills
+
+OpenCode reads `.claude/skills/` and `~/.claude/skills/` directly. Move them to `.opencode/skills/`
+only if you want to stop keeping a `.claude` folder.
+
+## Subagents: .claude/agents
+
+Move the file and change its frontmatter. The body stays the same.
+
+**Before** (`.claude/agents/code-reviewer.md`):
+
+```markdown
+---
+name: code-reviewer
+description: Reviews code for quality and security
+tools: Read, Glob, Grep
+model: sonnet
+---
+
+Review the code and report problems in order of severity.
+```
+
+**After** (`.opencode/agents/code-reviewer.md`):
+
+```markdown
+---
+description: Reviews code for quality and security
+mode: subagent
+model: anthropic/claude-sonnet-5-5
+permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: read
+    resource: "*.env"
+    effect: deny
+---
+
+Review the code and report problems in order of severity.
+```
+
+What changed:
+
+*   The file name is the agent ID, so `name` is not needed.
+*   `mode: subagent` is required. A new agent is a primary agent by default.
+*   `tools` becomes `permissions`. Deny everything first, then allow what the agent needs. An
+    agent's rules come after your global ones, so `read` on `*` would reopen `.env` files. The last
+    rule closes them again.
+*   `model` is written as `provider/model`, not a short alias such as `sonnet`.
+
+## Commands: .claude/commands
+
+Move the file to `.opencode/commands/`. The body is the prompt in both tools.
+
+**Before** (`.claude/commands/fix-issue.md`):
+
+```markdown
+---
+description: Fix a GitHub issue
+argument-hint: [issue-number]
+allowed-tools: Bash(gh issue view:*)
+---
+
+Fix issue #$ARGUMENTS and add a test.
+```
+
+**After** (`.opencode/commands/fix-issue.md`):
+
+```markdown
+---
+description: Fix a GitHub issue
+---
+
+Fix issue #$ARGUMENTS and add a test.
+```
+
+Run it with `/fix-issue 42`.
+
+*   OpenCode's command fields are `description`, `agent`, `model` and `subagent`. Express
+    `allowed-tools` as permission rules instead.
+*   Positional arguments are numbered differently. The first one is `$0` in Claude Code and `$1` in
+    OpenCode, so shift each number up by one. `$ARGUMENTS` works the same in both.
+*   OpenCode does not expand `@path` references inside a stored command. Ask the agent to read the
+    file instead.
+
+## Permissions: settings.json
+
+**Before** (`.claude/settings.json`):
+
+```json
+{
+  "model": "claude-sonnet-5-5",
+  "permissions": {
+    "allow": ["Bash(npm run lint)", "Bash(npm run test *)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env)"]
+  }
+}
+```
+
+**After** (`opencode.json`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-5-5",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "npm run lint", "effect": "allow" },
+    { "action": "shell", "resource": "npm run test *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "read", "resource": "*.env", "effect": "deny" }
+  ]
+}
+```
+
+*   `Bash` becomes `shell`, and `Edit` or `Write` become `edit`.
+*   **Order matters.** The last matching rule wins. Don't copy the three lists in any order.
+*   **The defaults differ.** OpenCode allows most actions unless a rule says otherwise. The first
+    rule above restores "ask before running commands".
+*   OpenCode also allows access outside the project by default. Add
+    `{ "action": "external_directory", "resource": "*", "effect": "ask" }` to be asked.
+
+Hooks have no direct equivalent in `opencode.json`. OpenCode plugins can
+[run code around tool calls](https://opencode.ai/docs/build/plugins/), so port hooks as plugins.
+
+## MCP servers
+
+**Before** (`.mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "everything": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-everything"],
+      "env": { "LOG_LEVEL": "info" }
+    }
+  }
+}
+```
+
+**After** (`opencode.json`):
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "everything": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-everything"],
+        "environment": { "LOG_LEVEL": "info" }
+      }
+    }
+  }
+}
+```
+
+*   `http` becomes `remote`, and a command-based server becomes `local`.
+*   `command` and `args` merge into one `command` array.
+*   `env` becomes `environment`.
+*   Variables are written `{env:NAME}`, not `${NAME}`.
+
+You can also add servers from the terminal:
+
+```bash
+opencode mcp add context7 --url https://mcp.context7.com/mcp
+```
+
+## Checklist
+
+1.  Install OpenCode and run `/connect`.
+2.  Start it in your project and ask it to summarize the instructions it loaded.
+3.  Move agents and commands, then check them with `/agents` and `/`.
+4.  Add permission rules **before** giving it real work.
+5.  Add MCP servers and check them with `opencode mcp list`.
+
+## Sources
+
+*   OpenCode: [Instructions](https://opencode.ai/docs/instructions/),
+    [Agents](https://opencode.ai/docs/agents/), [Commands](https://opencode.ai/docs/commands/),
+    [Permissions](https://opencode.ai/docs/permissions/),
+    [MCP servers](https://opencode.ai/docs/mcp-servers/), [Skills](https://opencode.ai/docs/skills/)
+*   Claude Code: [Memory](https://code.claude.com/docs/en/memory),
+    [Subagents](https://code.claude.com/docs/en/sub-agents),
+    [Skills and commands](https://code.claude.com/docs/en/skills),
+    [Settings](https://code.claude.com/docs/en/settings),
+    [MCP](https://code.claude.com/docs/en/mcp)

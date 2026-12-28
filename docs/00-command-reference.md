@@ -1,415 +1,184 @@
 # OpenCode Command Reference
 
-All commands, flags, tools, and configuration options in one place. Bookmark this page!
+Checked against `opencode --help` for **OpenCode v2.6.7**. Run `opencode <command> --help` to see
+the options your version supports.
 
 ---
 
-## CLI Flags
+## Start OpenCode
 
 ```bash
-opencode [command] [options]
+opencode [directory]
 ```
 
-| Flag | Description | Example |
-| :--- | :--- | :--- |
-| `--version` | Show installed version | `opencode --version` |
-| `--help` | Show help information | `opencode --help` |
-| `--model <name>` | Specify model to use | `opencode --model claude-3-5-sonnet` |
-| `--context <level>` | Set context level (low, medium, high) | `opencode --context high` |
-| `--temperature <value>` | Set model temperature (0-1) | `opencode --temperature 0.7` |
-| `--max-tokens <number>` | Set max response tokens | `opencode --max-tokens 4000` |
-
----
-
-## Core Tools
-
-### read - Read Files
-
-Read file contents with optional offset and limit.
-
-```bash
-opencode read --filePath <absolute-path> [--offset <line>] [--limit <lines>]
-```
-
-**Examples:**
-```bash
-opencode read --filePath /Users/name/project/src/App.js
-opencode read --filePath /path/to/file.js --offset 50 --limit 100
-```
-
----
-
-### write - Create/Overwrite Files
-
-Write content to a file (overwrites existing).
-
-```bash
-opencode write --filePath <absolute-path> --content <content>
-```
-
-**Examples:**
-```bash
-opencode write --filePath /path/to/new.js --content "console.log('Hello');"
-opencode write --filePath /path/to/config.json --content '{"key": "value"}'
-```
-
----
-
-### edit - Modify Files
-
-Perform exact string replacement in a file.
-
-```bash
-opencode edit --filePath <path> --oldString <string> --newString <string> [--replaceAll <bool>]
-```
-
-**Examples:**
-```bash
-# Single replacement
-opencode edit --filePath /path/to/file.js --oldString "oldFunction" --newString "newFunction"
-
-# Replace all occurrences
-opencode edit --filePath /path/to/file.js --oldString "oldVar" --newString "newVar" --replaceAll true
-```
-
-**Note:** Must match exact string including whitespace and indentation.
-
----
-
-### bash - Execute Shell Commands
-
-Run terminal commands.
-
-```bash
-opencode bash --command <command> [--description <text>] [--timeout <ms>]
-```
-
-**Examples:**
-```bash
-opencode bash --command "npm install" --description "Install dependencies"
-opencode bash --command "git status" --description "Show git status"
-opencode bash --command "pytest tests/" --timeout 60000
-opencode bash --command "npm run build" --description "Build the project"
-```
-
----
-
-### glob - Find Files by Pattern
-
-Find files matching glob patterns.
-
-```bash
-opencode glob --pattern <pattern> [--path <directory>]
-```
-
-**Examples:**
-```bash
-# All JS files in src
-opencode glob --pattern "src/**/*.js"
-
-# All TypeScript files
-opencode glob --pattern "**/*.ts"
-
-# All CSS files in project
-opencode glob --pattern "**/*.css"
-
-# Python files in specific directory
-opencode glob --pattern "src/**/*.py" --path /path/to/project
-```
-
----
-
-### grep - Search File Contents
-
-Search for patterns in files using regex.
-
-```bash
-opencode grep --pattern <regex> [--include <files>] [--path <directory>]
-```
-
-**Examples:**
-```bash
-# Find function definitions
-opencode grep --pattern "function\s+\w+\s*\(" --include "*.js"
-
-# Search for specific string
-opencode grep --pattern "TODO" --include "*.js,*.ts"
-
-# Find in specific directory
-opencode grep --pattern "class\s+\w+" --include "*.py" --path /path/to/project
-```
-
----
-
-### task - Delegate to Sub-Agent
-
-Launch specialized sub-agents for complex tasks.
-
-```bash
-opencode task --subagent_type <type> --prompt <task-description> [--task_id <id>]
-```
-
-**Available Sub-Agents:**
-
-| Type | Purpose |
+| Flag | Meaning |
 | :--- | :--- |
-| `explore` | Fast codebase exploration and file finding |
-| `general` | Multi-step complex tasks |
-| `code-reviewer` | Code review tasks |
-
-**Examples:**
-```bash
-opencode task --subagent_type "explore" --prompt "Find all API endpoints in the backend"
-opencode task --subagent_type "general" --prompt "Fix the bug in auth.js"
-opencode task --subagent_type "explore" --prompt "Explain how the login flow works"
-```
+| `--continue`, `-c` | Continue the last session |
+| `--session`, `-s <id>` | Continue a session, or create it with this ID |
+| `--prompt`, `-p <text>` | Prompt to use |
+| `--auto` | Approve every permission that is not explicitly denied |
+| `--standalone` | Use a private server instead of the background service |
+| `--server <url>` | Connect to a server URL |
+| `--version`, `-v` | Show the version |
+| `--help`, `-h` | Show help |
 
 ---
 
-### question - Ask User
-
-Prompt user for input/decision.
+## One-off prompts: `opencode run`
 
 ```bash
-opencode question --questions <question> --options <options> [--multiple <bool>]
+opencode run "Explain the structure of this project"
 ```
-
-**Examples:**
-```bash
-# Single choice
-opencode question --question "Which framework?" --options "React", "Vue", "Angular"
-
-# Multiple choice
-opencode question --question "Select all that apply?" --options "A", "B", "C" --multiple true
-```
-
----
-
-## Configuration File
-
-OpenCode uses `opencode.json` for configuration. Location: `~/.config/opencode/opencode.json`
-
-### Basic Structure
-
-```json
-{
-  "model": "claude-3-5-sonnet-20241022",
-  "context": "medium",
-  "temperature": 0.7,
-  "mcpServers": {},
-  "plugins": []
-}
-```
-
-### Complete Schema
-
-```json
-{
-  "model": "string",
-  "context": "low | medium | high",
-  "temperature": "number (0-1)",
-  "maxTokens": "number",
-  "systemPrompt": "string",
-  "mcpServers": {
-    "server-name": {
-      "command": "npx | python | node",
-      "args": ["-y", "package-name"],
-      "env": {}
-    }
-  },
-  "plugins": ["plugin-name"],
-  "excludePatterns": ["*.log", "node_modules/**"],
-  "customInstructions": "string"
-}
-```
-
----
-
-## Environment Variables
-
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `OPENCODE_MODEL` | Default model | `OPENCODE_MODEL=claude-3-5-sonnet` |
-| `OPENCODE_CONFIG` | Config file path | `OPENCODE_CONFIG=/path/to/config.json` |
-| `OPENCODE_CONTEXT` | Default context level | `OPENCODE_CONTEXT=high` |
-| `OPENCODE_TEMPERATURE` | Default temperature | `OPENCODE_TEMPERATURE=0.5` |
-| `ANTHROPIC_API_KEY` | Anthropic API key | `ANTHROPIC_API_KEY=sk-...` |
-| `OPENAI_API_KEY` | OpenAI API key | `OPENAI_API_KEY=sk-...` |
-| `GOOGLE_API_KEY` | Google API key | `GOOGLE_API_KEY=...` |
-
----
-
-## Plugin Commands
-
-### Install Plugin
 
 ```bash
-opencode plugin add <plugin-name>
+opencode run --continue "Now add tests for it"
 ```
-
-**Examples:**
-```bash
-opencode plugin add opencode-antigravity-auth
-opencode plugin add opencode-supermemory
-opencode plugin add @tarquinen/opencode-dcp
-```
-
-### List Plugins
 
 ```bash
-opencode plugin list
+opencode run --model anthropic/claude-sonnet-5-5 --format json "List the public functions"
 ```
 
-### Remove Plugin
-
-```bash
-opencode plugin remove <plugin-name>
-```
-
----
-
-## MCP Server Configuration
-
-### Common MCP Servers
-
-#### Context7 (Library Docs)
-```json
-{
-  "mcpServers": {
-    "ctx7": {
-      "command": "npx",
-      "args": ["-y", "ctx7", "mcp"]
-    }
-  }
-}
-```
-
-#### GitHub MCP
-```json
-{
-  "mcpServers": {
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"]
-    }
-  }
-}
-```
-
-#### Puppeteer (Browser Automation)
-```json
-{
-  "mcpServers": {
-    "puppeteer": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-puppeteer"]
-    }
-  }
-}
-```
-
-#### PostHog (Analytics)
-```json
-{
-  "mcpServers": {
-    "posthog": {
-      "command": "npx",
-      "args": ["-y", "posthog-mcp-server"],
-      "env": {
-        "POSTHOG_API_KEY": "your-key",
-        "POSTHOG_PROJECT_URL": "https://your-project.posthog.com"
-      }
-    }
-  }
-}
-```
-
----
-
-## Common Patterns
-
-### Read then Edit
-
-```bash
-# 1. Read file first
-opencode read --filePath /path/to/file.js
-
-# 2. Then edit
-opencode edit --filePath /path/to/file.js --oldString "old" --newString "new"
-```
-
-### Grep then Replace
-
-```bash
-# 1. Find all occurrences
-opencode grep --pattern "getUserData" --include "*.js"
-
-# 2. Replace in each file
-opencode edit --filePath /path/to/file1.js --oldString "getUserData" --newString "fetchUserProfile" --replaceAll true
-```
-
-### Glob then Read
-
-```bash
-# 1. Find files
-opencode glob --pattern "src/**/*.ts"
-
-# 2. Read specific file
-opencode read --filePath /path/to/src/main.ts
-```
-
-### Task for Complex Work
-
-```bash
-# Delegate multi-step task
-opencode task --subagent_type "general" --prompt "Refactor the auth module. First identify all auth-related files, then rename the functions to follow our naming convention, then run tests to verify."
-```
-
----
-
-## Quick Reference Table
-
-| Task | Command/Pattern |
+| Flag | Meaning |
 | :--- | :--- |
-| Read file | `opencode read --filePath <absolute-path>` |
-| Write file | `opencode write --filePath <path> --content <content>` |
-| Edit file | `opencode edit --filePath <path> --oldString <old> --newString <new>` |
-| Run command | `opencode bash --command "<cmd>" --description "<desc>"` |
-| Find files | `opencode glob --pattern "**/*.ext"` |
-| Search code | `opencode grep --pattern "<regex>" --include "*.ext"` |
-| Delegate task | `opencode task --subagent_type "<type>" --prompt "<prompt>"` |
-| Ask user | `opencode question --question "<q>" --options "A,B,C"` |
-| Get help | `opencode --help` |
-| Check version | `opencode --version` |
+| `--model`, `-m <provider/model#variant>` | Model to use |
+| `--agent <name>` | Agent to use |
+| `--file`, `-f <path>` | Attach a file |
+| `--continue`, `-c` / `--session`, `-s <id>` | Continue a session |
+| `--fork` | Fork the session before continuing |
+| `--worktree`, `-w [name]` | Start in a new git worktree |
+| `--format default\|json` | Output format |
+| `--title <text>` | Session title |
+| `--auto` | Approve every permission that is not explicitly denied |
 
 ---
 
-## Path Requirements
+## Other commands
 
-**Important:** OpenCode tools require **absolute paths** for file operations.
-
-| Good | Bad |
+| Command | Purpose |
 | :--- | :--- |
-| `/Users/name/project/src/App.js` | `src/App.js` |
-| `/home/user/config.json` | `./config.json` |
-| `/var/www/index.html` | `index.html` |
+| `opencode mini` | Minimal interactive interface |
+| `opencode auth list\|login\|logout\|switch` | Manage provider connections |
+| `opencode models` | List available models |
+| `opencode mcp add\|list\|auth\|logout` | Manage MCP servers |
+| `opencode plugin add\|list\|check\|update\|remove` | Manage plugins |
+| `opencode session list\|delete\|export\|import` | Manage sessions |
+| `opencode stats` | Usage statistics |
+| `opencode service start\|restart\|status\|stop` | Manage the background service |
+| `opencode reload` | Reload configuration |
+| `opencode debug agents\|config\|paths` | Troubleshooting information |
+| `opencode serve` | Start the API and web server |
+| `opencode pair` | Print a one-time link to connect a browser or app |
+| `opencode upgrade [version]` | Upgrade OpenCode |
+| `opencode uninstall --dry-run` | Preview an uninstall |
 
-Use `glob` to find absolute paths if unsure:
+---
+
+## Inside OpenCode
+
+| Slash command | Action |
+| :--- | :--- |
+| `/connect` | Connect a provider |
+| `/models` | Choose a model |
+| `/agents` | Choose an agent |
+| `/new` | New session |
+| `/sessions` | Switch session |
+| `/undo`, `/redo` | Revert or restore the last message and its work |
+| `/editor` | Write the prompt in your editor |
+| `/btw <question>` | Side question that stays out of the conversation |
+| `/mcps` | Manage MCP connections |
+
+| Key | Action |
+| :--- | :--- |
+| `Ctrl+P` | Command palette |
+| `Shift+Tab` | Cycle agents |
+| `Shift+Enter` or `Ctrl+J` | New line |
+| `!` at the start of an empty prompt | Shell mode |
+| `@` | Attach a file |
+
+---
+
+## Tools are not commands
+
+`read`, `edit`, `write`, `grep`, `glob` and `shell` are tools the agent uses. There is no
+`opencode read` or `opencode edit` command. Ask in plain language:
+
 ```bash
-opencode glob --pattern "**/App.js"
+opencode run "Read src/config.js and explain the retry settings"
+```
+
+See [Core Concepts](03-core-concepts.md).
+
+---
+
+## Configuration
+
+Files: `~/.config/opencode/opencode.json` (global), and `opencode.json` or
+`.opencode/opencode.json` in a project. `.jsonc` also works.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-5-5",
+  "default_agent": "build",
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "read", "resource": "*.env", "effect": "deny" }
+  ],
+  "instructions": ["CONTRIBUTING.md"],
+  "watcher": { "ignore": ["dist/**"] }
+}
+```
+
+| Key | Purpose |
+| :--- | :--- |
+| `model` | Default model as `provider/model` |
+| `default_agent` | Agent used by default |
+| `agents` | Define or change agents |
+| `commands` | Define slash commands |
+| `permissions` | Ordered allow, ask and deny rules |
+| `mcp` | MCP servers, under `mcp.servers` |
+| `providers` | Provider settings |
+| `plugins` | Plugins to load |
+| `instructions` | Extra instruction files |
+
+The [config docs](https://opencode.ai/docs/config/) list every key.
+
+---
+
+## Custom agents and commands
+
+`.opencode/agents/reviewer.md`:
+
+```markdown
+---
+description: Reviews code without changing it
+mode: subagent
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+---
+
+Review for correctness and missing tests.
+```
+
+`.opencode/commands/test.md`, run with `/test`:
+
+```markdown
+---
+description: Run tests and explain failures
+---
+
+Run the project's tests and explain any failures. $ARGUMENTS
 ```
 
 ---
 
-## Error Codes
+## Related Sections
 
-| Code | Meaning | Solution |
-| :--- | :--- | :--- |
-| `ENOENT` | File not found | Check path is absolute and file exists |
-| `EACCES` | Permission denied | Check file permissions |
-| `EDIT_ERROR` | String mismatch | Verify exact string in file |
-| `TIMEOUT` | Command timed out | Increase timeout or optimize command |
-
----
-
-For more details, see [Core Concepts](03-core-concepts.md) and [Getting Started](02-getting-started.md).
+- [Getting Started](02-getting-started.md)
+- [MCP Servers](10-mcp-servers.md)
+- [Plugins Guide](09-plugins-guide.md)
