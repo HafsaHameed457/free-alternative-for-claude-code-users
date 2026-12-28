@@ -242,7 +242,7 @@ opencode mcp add context7 --url https://mcp.context7.com/mcp
 
 1.  Install OpenCode and run `/connect`.
 2.  Start it in your project and ask it to summarize the instructions it loaded.
-3.  Move agents and commands, then check them with `/agents` and `/`.
+3.  Move agents and commands. Check agents with `opencode debug agents` and commands by typing `/`.
 4.  Add permission rules **before** giving it real work.
 5.  Add MCP servers and check them with `opencode mcp list`.
 
