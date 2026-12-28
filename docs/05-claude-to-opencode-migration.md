@@ -51,6 +51,9 @@ Follow @docs/style-guide.md.
 }
 ```
 
+The OpenCode docs don't list `.claude/CLAUDE.md`, `CLAUDE.local.md` or `.claude/rules/` as files
+it reads. If you use them, move the content into `AGENTS.md` or add the files to `instructions`.
+
 ## Skills
 
 OpenCode reads `.claude/skills/` and `~/.claude/skills/` directly. Move them to `.opencode/skills/`
