@@ -54,6 +54,9 @@ opencode run "Explain this repository"
 *   [Plugins Guide](docs/09-plugins-guide.md) - Extend OpenCode
 *   [MCP Servers Guide](docs/10-mcp-servers.md) - Connect to external services
 *   [AI Models Guide](docs/11-ai-models.md) - Choose a model
+*   [Download and Install](docs/12-download-and-install.md) - CLI and Desktop download links
+*   [OpenChamber](docs/13-openchamber.md) - A graphical workspace built on OpenCode
+*   [Free and Stealth Models](docs/14-free-and-stealth-models.md)
 
 ## License
 
