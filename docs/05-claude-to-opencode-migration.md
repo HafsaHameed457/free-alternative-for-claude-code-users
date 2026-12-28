@@ -20,6 +20,25 @@ language. The difference you will notice most is in the files that configure the
 | `~/.claude/settings.json` | `~/.config/opencode/opencode.json` | No |
 | `.mcp.json` | `mcp.servers` in `opencode.json` | No |
 
+## Daily commands
+
+| Claude Code | OpenCode |
+| :--- | :--- |
+| `claude` | `opencode` |
+| `claude "query"` | `opencode --prompt "query"` |
+| `claude -p "query"` | `opencode run "query"` |
+| `claude -c` | `opencode -c` |
+| `claude -r <session>` | `opencode -s <session-id>` |
+| `claude update` | `opencode upgrade` |
+| `/clear` | `/new` |
+| `/resume` | `/sessions` |
+| `/model` | `/models` |
+| `/mcp` | `/mcps` |
+| `/login` | `/connect` |
+| `/rewind` | `/undo` and `/redo` |
+
+These are the closest equivalents, not exact copies.
+
 ## Instructions: CLAUDE.md
 
 In any directory without an `AGENTS.md`, OpenCode reads `CLAUDE.md`. You can start without changing
@@ -188,6 +207,46 @@ Run it with `/fix-issue 42`.
 
 Hooks have no direct equivalent in `opencode.json`. OpenCode plugins can
 [run code around tool calls](https://opencode.ai/docs/build/plugins/), so port hooks as plugins.
+
+## Hooks become plugins
+
+Suppose a Claude Code hook formats your code after every edit.
+
+**Before** (`.claude/settings.json`):
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "npm run format" }]
+      }
+    ]
+  }
+}
+```
+
+**After** (`.opencode/plugins/format/index.ts`):
+
+```ts
+import { execSync } from "node:child_process"
+import { Plugin } from "@opencode/plugin"
+
+export default Plugin.define({
+  id: "format-after-edit",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.after", (event) => {
+      if (event.status !== "completed") return
+      if (!["edit", "write", "patch"].includes(event.tool)) return
+      execSync("npm run format", { cwd: ctx.location.directory })
+    })
+  },
+})
+```
+
+This assumes your project has a `format` script. Check that it loaded with
+`opencode plugin list`. See [Plugin hooks](https://opencode.ai/docs/build/plugins/server/).
 
 ## MCP servers
 
