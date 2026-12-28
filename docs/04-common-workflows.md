@@ -72,7 +72,7 @@ To run a Git command yourself without leaving OpenCode, type `!` in an empty pro
 opencode run "Summarize the changes in the last five commits"
 ```
 
-Attach a specific model:
+Choose a specific model:
 
 ```bash
 opencode run --model anthropic/claude-sonnet-5-5 "Review README.md for unclear instructions"
