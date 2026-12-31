@@ -1,4 +1,4 @@
-# opencode-for-claude-users
+# Free Alternative for Claude Code Users: OpenCode Guide
 
 A guide to OpenCode for new users and for people moving from Claude Code.
 

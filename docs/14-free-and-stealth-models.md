@@ -24,8 +24,11 @@ though they don't define the term.
 
 ## Other free models listed in December 2026
 
-DeepSeek V4.1 Flash Free, MiMo-V2.6-Flash Free, Nemotron 3.5 Lightning Free, Nemotron 3.5 Super VL
-Free, Muse Ember 1.1 Free (some regions only), Flint 1.1 Free, Hy4.1 flash Free and Jev 1.13 Free.
+DeepSeek V4.1 Flash 1214 Free, MiMo-V2.6-Flash Free, Nemotron 3.5 Lightning Free, Nemotron 3.5
+Super VL Free, Muse Ember 1.1 Free (some regions only), Flint 1.1 Free, Hy4.1 flash Free and Jev 1.13 Free.
+
+Jev 1.13 Free is a decision model, not a chat model: it answers typed questions with values and
+probabilities instead of writing text.
 
 Their terms differ. For example, the NVIDIA Nemotron free endpoints are for trial use only, and you
 must not send them personal or confidential data.

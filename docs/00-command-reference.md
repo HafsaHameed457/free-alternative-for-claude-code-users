@@ -122,7 +122,8 @@ Files: `~/.config/opencode/opencode.json` (global), and `opencode.json` or
   "default_agent": "build",
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "ask" },
-    { "action": "read", "resource": "*.env", "effect": "deny" }
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" }
   ],
   "instructions": ["CONTRIBUTING.md"],
   "watcher": { "ignore": ["dist/**"] }

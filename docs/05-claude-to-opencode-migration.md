@@ -118,6 +118,9 @@ permissions:
   - action: read
     resource: "*.env"
     effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
 ---
 
 Review the code and report problems in order of severity.
@@ -128,8 +131,8 @@ What changed:
 *   The file name is the agent ID, so `name` is not needed.
 *   `mode: subagent` is required. A new agent is a primary agent by default.
 *   `tools` becomes `permissions`. Deny everything first, then allow what the agent needs. An
-    agent's rules come after your global ones, so `read` on `*` would reopen `.env` files. The last
-    rule closes them again.
+    agent's rules come after your global ones, so `read` on `*` would reopen `.env` files. The last two
+    rules close them again, including files like `.env.local` and `.env.production`.
 *   `model` is written as `provider/model`, not a short alias such as `sonnet`.
 
 ## Commands: .claude/commands
@@ -193,7 +196,8 @@ Run it with `/fix-issue 42`.
     { "action": "shell", "resource": "npm run lint", "effect": "allow" },
     { "action": "shell", "resource": "npm run test *", "effect": "allow" },
     { "action": "shell", "resource": "git push *", "effect": "ask" },
-    { "action": "read", "resource": "*.env", "effect": "deny" }
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" }
   ]
 }
 ```
